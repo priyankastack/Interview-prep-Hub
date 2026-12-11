@@ -153,49 +153,64 @@ export default function Hub({ techs, topics }: { techs: Technology[]; topics: To
     );
   };
 
+  const activeTech = techs.find(t => t._id === techId);
+  const [completed, total] = techCounts(techId);
+
   return (
-    <main className="wrap">
-      <h1>Interview Prep Hub</h1>
-      <p className="sub">Simple English answers. Tap the Hindi button on any answer if you need it in Hindi.</p>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <a className="brand" href="/" aria-label="Interview Prep Hub home">
+          <span className="brand-mark">ip.</span>
+          <span>interview<span className="brand-light">prep</span><small>YOUR STUDY SPACE</small></span>
+        </a>
+        <div className="sidebar-heading"><span>YOUR ROADMAP</span><span>{techTopics.length} topics</span></div>
+        <div className="sidebar-intro">Make progress, one topic at a time.</div>
+        <nav className="topic-nav" aria-label="Topics">
+          {techTopics.map((t, index) => (
+            <button key={t._id} className={t._id === topicId ? 'topic-button on' : 'topic-button'} onClick={() => setTopicId(t._id)} aria-current={t._id === topicId ? 'page' : undefined}>
+              <span className="topic-number">{String(t.dayNumber || index + 1).padStart(2, '0')}</span>
+              <span className="topic-name">{t.name}<small>{topicDone(t._id)} / {t.questionCount} completed</small></span>
+              <span className="topic-arrow" aria-hidden="true">›</span>
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-note"><span className="note-icon">✦</span><div><strong>Keep showing up.</strong><p>Every question is a step closer to your next opportunity.</p></div></div>
+      </aside>
 
-      <nav>
-        {techs.map(t => {
-          const [c, n] = techCounts(t._id);
-          return <button key={t._id} className={t._id === techId ? 'on' : ''} onClick={() => setTechId(t._id)}>{t.name} {c}/{n}</button>;
-        })}
-      </nav>
-      <nav className="small">
-        {techTopics.map(t => (
-          <button key={t._id} className={t._id === topicId ? 'on' : ''} onClick={() => setTopicId(t._id)}>
-            {t.dayNumber ? `Day ${t.dayNumber}: ` : ''}{t.name} {topicDone(t._id)}/{t.questionCount}
-          </button>
-        ))}
-      </nav>
+      <main className="main-content">
+        <header className="topbar"><div><span className="eyebrow">YOUR LEARNING SPACE</span><p>Interview preparation, made simpler.</p></div><span className="topbar-badge"><span /> Your practice hub</span></header>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-copy"><span className="hero-label"><span /> YOUR NEXT CHAPTER STARTS HERE</span><h1 id="hero-title">A little practice.<br /><em>A lot more confidence.</em></h1><p>Build your skills, one question at a time. You&apos;ve got this.</p></div>
+          <div className="hero-progress"><span>YOUR PROGRESS</span><strong>{completed}<small> / {total}</small></strong><p>questions completed</p><div className="hero-progress-track"><i style={{ width: `${total ? Math.min(100, (completed / total) * 100) : 0}%` }} /></div><small>Keep up the good work</small></div>
+        </section>
 
-      <div className="bar">
-        <input type="search" placeholder="Search" value={search} onChange={e => setSearch(e.target.value)} />
-        <select value={diff} onChange={e => setDiff(e.target.value)}>
-          <option value="">Any level</option><option>beginner</option><option>intermediate</option><option>advanced</option>
-        </select>
-        <select value={cat} onChange={e => setCat(e.target.value)}>
-          <option value="">Any type</option><option>conceptual</option><option>coding</option><option>output-based</option><option>scenario-based</option>
-        </select>
-        <label><input type="checkbox" checked={pending} onChange={e => setPending(e.target.checked)} /> Pending only</label>
-        <button className="lang" onClick={() => setLang(l => (l === 'en' ? 'hi' : 'en'))}>
-          All answers: {lang === 'en' ? 'English' : 'हिंदी'}
-        </button>
-      </div>
-
-      {topic && <p className="sub">{topic.name}: {topicDone(topic._id)} of {topic.questionCount} done{topic.description ? ` · ${topic.description}` : ''}</p>}
-      <div className="prog"><i style={{ width: pct + '%' }} /></div>
-      {err && <p className="msg err">{err}</p>}
-      {loading && <p className="msg">Loading…</p>}
-      {!loading && !list.length && <p className="msg">Nothing found.</p>}
-
-      {list.some(q => q.category !== 'coding') && <h2>Questions</h2>}
-      {list.filter(q => q.category !== 'coding').map(renderItem)}
-      {list.some(q => q.category === 'coding') && <h2>Practice tasks</h2>}
-      {list.filter(q => q.category === 'coding').map(renderItem)}
-    </main>
+        <section className="study-section" aria-label="Study material">
+          <div className="section-heading"><div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Your practice space</h2><p>Choose a technology and dive into a topic.</p></div><span className="section-count">{techs.length} {techs.length === 1 ? 'technology' : 'technologies'}</span></div>
+          <nav className="tech-nav" aria-label="Technologies">
+            {techs.map(t => {
+              const [c, n] = techCounts(t._id);
+              return <button key={t._id} className={t._id === techId ? 'on' : ''} onClick={() => setTechId(t._id)} aria-pressed={t._id === techId}>{t.name}<span>{c}/{n}</span></button>;
+            })}
+          </nav>
+          <div className="workspace">
+            <div className="workspace-heading"><div><span className="eyebrow">{activeTech?.name} / {topic?.dayNumber ? `DAY ${topic.dayNumber}` : 'TOPIC'}</span><h2>{topic?.name || 'Choose a topic'}</h2><p>{topic?.description || 'Explore the questions below and learn at your own pace.'}</p></div><div className="topic-progress"><strong>{topic ? topicDone(topic._id) : 0}<span> / {topic?.questionCount || 0}</span></strong><small>completed</small><div className="prog"><i style={{ width: `${Math.min(100, pct)}%` }} /></div></div></div>
+            <div className="bar">
+              <input aria-label="Search questions" type="search" placeholder="Search questions, topics, or keywords..." value={search} onChange={e => setSearch(e.target.value)} />
+              <select aria-label="Filter by difficulty" value={diff} onChange={e => setDiff(e.target.value)}><option value="">All levels</option><option>beginner</option><option>intermediate</option><option>advanced</option></select>
+              <select aria-label="Filter by question type" value={cat} onChange={e => setCat(e.target.value)}><option value="">All types</option><option>conceptual</option><option>coding</option><option>output-based</option><option>scenario-based</option></select>
+            </div>
+            <div className="filter-bottom"><label><input type="checkbox" checked={pending} onChange={e => setPending(e.target.checked)} /> Show pending only</label><button className="lang" onClick={() => setLang(l => (l === 'en' ? 'hi' : 'en'))}>Language: <strong>{lang === 'en' ? 'English' : 'हिंदी'}</strong> <span aria-hidden="true">⌄</span></button></div>
+            {err && <p className="msg err" role="alert">{err}</p>}
+            {loading && <p className="msg">Loading questions…</p>}
+            {!loading && !list.length && <p className="msg">No questions found. Try changing your filters.</p>}
+            {!loading && list.some(q => q.category !== 'coding') && <div className="list-heading"><h3>Questions</h3><span>{list.filter(q => q.category !== 'coding').length} to explore</span></div>}
+            {!loading && list.filter(q => q.category !== 'coding').map(renderItem)}
+            {!loading && list.some(q => q.category === 'coding') && <div className="list-heading"><h3>Practice tasks</h3><span>Put your knowledge to work</span></div>}
+            {!loading && list.filter(q => q.category === 'coding').map(renderItem)}
+          </div>
+        </section>
+        <footer>Made for your next big opportunity. <span>Keep learning, keep growing.</span></footer>
+      </main>
+    </div>
   );
 }
