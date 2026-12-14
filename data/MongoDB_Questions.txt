@@ -1,0 +1,444 @@
+================================================================================
+              100 MOST IMPORTANT MONGODB INTERVIEW QUESTIONS & ANSWERS
+================================================================================
+
+════════════════════════════════════════════════════════════════════════════════
+                        SECTION 1: BASICS (1–20)
+════════════════════════════════════════════════════════════════════════════════
+
+1.  What is MongoDB?
+    → MongoDB is a NoSQL, document-oriented database that stores data in
+      flexible JSON-like documents (BSON format) instead of rows and columns.
+
+2.  What is NoSQL?
+    → NoSQL means "Not Only SQL." It's a type of database that doesn't use
+      traditional table-based structure. Good for flexible, large-scale data.
+
+3.  What is a Document in MongoDB?
+    → A document is a single record stored as a key-value pair in BSON format.
+      Example: { _id: 1, name: "Alice", age: 25 }
+
+4.  What is a Collection in MongoDB?
+    → A collection is a group of documents, similar to a table in SQL.
+      Collections don't enforce a fixed schema by default.
+
+5.  What is BSON?
+    → BSON (Binary JSON) is the format MongoDB uses to store documents.
+      It supports more data types than JSON, like Date, Binary, ObjectId.
+
+6.  What is the difference between MongoDB and MySQL?
+    → MongoDB: NoSQL, stores documents, flexible schema, great for unstructured data.
+      MySQL: SQL, stores rows in tables, fixed schema, great for structured data.
+
+7.  What is _id in MongoDB?
+    → _id is the unique identifier for every document. MongoDB auto-generates
+      it as an ObjectId if not provided.
+
+8.  What is ObjectId?
+    → ObjectId is a 12-byte unique identifier MongoDB creates for each document.
+      It includes timestamp, machine ID, process ID, and a random counter.
+
+9.  What is a Schema in MongoDB?
+    → MongoDB is schema-less by default (any structure allowed). But Mongoose
+      ODM lets you define and enforce a schema for your collections.
+
+10. What is Mongoose?
+    → Mongoose is an ODM (Object Data Modeling) library for Node.js + MongoDB.
+      It adds schema, validation, and helpful query methods.
+
+11. How do you connect MongoDB with Node.js using Mongoose?
+    → mongoose.connect('mongodb://localhost:27017/mydb')
+      Then define a Schema and Model to interact with the collection.
+
+12. What is a Model in Mongoose?
+    → A Model is a class created from a Schema. It's used to create, read,
+      update, and delete documents in a collection.
+
+13. What is the difference between MongoDB and a Relational Database?
+    → MongoDB: flexible documents, no joins needed, horizontal scaling.
+      Relational DB: fixed tables, uses joins, vertical scaling.
+
+14. What are the advantages of MongoDB?
+    → Flexible schema, high performance, easy horizontal scaling (sharding),
+      great for JSON data, built-in replication for high availability.
+
+15. What are the disadvantages of MongoDB?
+    → No multi-document ACID transactions (old versions), higher memory usage,
+      no support for complex joins like SQL.
+
+16. What is the MongoDB Shell?
+    → MongoDB Shell (mongosh) is a command-line tool to interact with MongoDB
+      directly — run queries, insert data, manage databases.
+
+17. How do you show all databases in MongoDB?
+    → Run: show dbs
+      This lists all available databases.
+
+18. How do you switch/create a database in MongoDB?
+    → Run: use myDatabase
+      If the database doesn't exist, MongoDB creates it when data is inserted.
+
+19. How do you show all collections in a database?
+    → Run: show collections
+      This lists all collections in the current database.
+
+20. What is the default port MongoDB runs on?
+    → MongoDB runs on port 27017 by default.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                    SECTION 2: CRUD OPERATIONS (21–40)
+════════════════════════════════════════════════════════════════════════════════
+
+21. How do you insert a document in MongoDB?
+    → db.users.insertOne({ name: "Alice", age: 25 })
+      Use insertMany([...]) to insert multiple documents at once.
+
+22. How do you find all documents in a collection?
+    → db.users.find()
+      This returns all documents. Add .pretty() for formatted output.
+
+23. How do you find a specific document?
+    → db.users.find({ name: "Alice" })
+      This returns all documents where name equals "Alice".
+
+24. What is findOne()?
+    → findOne() returns only the first document that matches the query.
+      Example: db.users.findOne({ age: 25 })
+
+25. How do you update a document in MongoDB?
+    → db.users.updateOne({ name: "Alice" }, { $set: { age: 30 } })
+      $set updates only the specified field, not the whole document.
+
+26. What is the difference between updateOne() and updateMany()?
+    → updateOne(): updates the first matching document only.
+      updateMany(): updates all documents that match the query.
+
+27. What is replaceOne()?
+    → replaceOne() replaces the entire document (except _id) with new data.
+      Unlike updateOne() with $set, it removes all old fields.
+
+28. How do you delete a document?
+    → db.users.deleteOne({ name: "Alice" }) — deletes first match.
+      db.users.deleteMany({ age: { $lt: 18 } }) — deletes all matches.
+
+29. What is upsert in MongoDB?
+    → Upsert = update + insert. If no document matches the filter, it inserts
+      a new one. Use: { upsert: true } option in updateOne().
+
+30. How do you count documents in MongoDB?
+    → db.users.countDocuments({ age: { $gt: 18 } })
+      Returns the count of documents matching the condition.
+
+31. How do you sort results in MongoDB?
+    → db.users.find().sort({ age: 1 })   → ascending (A-Z, 0-9)
+      db.users.find().sort({ age: -1 })  → descending (Z-A, 9-0)
+
+32. How do you limit results in MongoDB?
+    → db.users.find().limit(5)
+      Returns only the first 5 documents.
+
+33. How do you skip documents in MongoDB?
+    → db.users.find().skip(10)
+      Skips the first 10 documents. Used with limit() for pagination.
+
+34. How do you implement pagination in MongoDB?
+    → db.users.find().skip((page - 1) * pageSize).limit(pageSize)
+      Example for page 2, 10 per page: skip(10).limit(10)
+
+35. How do you project specific fields in MongoDB?
+    → db.users.find({}, { name: 1, age: 1, _id: 0 })
+      1 = include field, 0 = exclude field.
+
+36. What is the $set operator?
+    → $set updates specific fields in a document without touching other fields.
+      Example: { $set: { email: "alice@mail.com" } }
+
+37. What is the $unset operator?
+    → $unset removes a specific field from a document.
+      Example: { $unset: { age: "" } }
+
+38. What is the $inc operator?
+    → $inc increments (or decrements) a numeric field by a given value.
+      Example: { $inc: { score: 10 } } — adds 10 to score.
+
+39. What is the $push operator?
+    → $push adds a value to an array field.
+      Example: { $push: { tags: "mongodb" } }
+
+40. What is the $pull operator?
+    → $pull removes a specific value from an array field.
+      Example: { $pull: { tags: "old-tag" } }
+
+
+════════════════════════════════════════════════════════════════════════════════
+                    SECTION 3: QUERY OPERATORS (41–55)
+════════════════════════════════════════════════════════════════════════════════
+
+41. What is the $gt and $lt operator?
+    → $gt = greater than, $lt = less than.
+      Example: { age: { $gt: 18, $lt: 60 } } → age between 18 and 60.
+
+42. What is the $gte and $lte operator?
+    → $gte = greater than or equal, $lte = less than or equal.
+      Example: { score: { $gte: 50, $lte: 100 } }
+
+43. What is the $eq and $ne operator?
+    → $eq = equal to, $ne = not equal to.
+      Example: { status: { $ne: "inactive" } }
+
+44. What is the $in operator?
+    → $in checks if a field's value is in a given array.
+      Example: { city: { $in: ["Delhi", "Mumbai", "Pune"] } }
+
+45. What is the $nin operator?
+    → $nin = "not in". Matches documents where the field is NOT in the array.
+      Example: { role: { $nin: ["admin", "superuser"] } }
+
+46. What is the $and operator?
+    → $and combines multiple conditions — all must be true.
+      Example: { $and: [{ age: { $gt: 18 } }, { status: "active" }] }
+
+47. What is the $or operator?
+    → $or returns documents where at least one condition is true.
+      Example: { $or: [{ city: "Delhi" }, { city: "Mumbai" }] }
+
+48. What is the $not operator?
+    → $not inverts the effect of a query condition.
+      Example: { age: { $not: { $lt: 18 } } } → age NOT less than 18.
+
+49. What is the $exists operator?
+    → $exists checks if a field exists (true) or doesn't exist (false).
+      Example: { email: { $exists: true } }
+
+50. What is the $type operator?
+    → $type filters documents based on the BSON data type of a field.
+      Example: { age: { $type: "int" } }
+
+51. What is the $regex operator?
+    → $regex lets you search using regular expressions (pattern matching).
+      Example: { name: { $regex: "^A", $options: "i" } } → names starting with A.
+
+52. What is the $size operator?
+    → $size matches documents where an array has a specific number of elements.
+      Example: { tags: { $size: 3 } } → tags array has exactly 3 items.
+
+53. What is the $elemMatch operator?
+    → $elemMatch matches documents where at least one array element meets
+      all specified conditions.
+      Example: { scores: { $elemMatch: { $gt: 80, $lt: 100 } } }
+
+54. What is the $all operator?
+    → $all matches documents where an array contains all specified values.
+      Example: { tags: { $all: ["nodejs", "mongodb"] } }
+
+55. What is $where in MongoDB?
+    → $where allows you to use JavaScript expressions as a query filter.
+      Avoid it in production — it's slow and has security risks.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                    SECTION 4: AGGREGATION (56–70)
+════════════════════════════════════════════════════════════════════════════════
+
+56. What is Aggregation in MongoDB?
+    → Aggregation processes multiple documents through a pipeline of stages
+      and returns computed/transformed results (like SQL GROUP BY + functions).
+
+57. What is the Aggregation Pipeline?
+    → A series of stages that documents pass through. Each stage transforms
+      the data. Stages: $match, $group, $sort, $project, $lookup, etc.
+
+58. What is the $match stage?
+    → $match filters documents, similar to WHERE in SQL.
+      Example: { $match: { status: "active" } }
+
+59. What is the $group stage?
+    → $group groups documents by a field and applies accumulator functions.
+      Example: { $group: { _id: "$city", total: { $sum: 1 } } }
+
+60. What is the $project stage?
+    → $project reshapes documents — include/exclude fields or add computed fields.
+      Example: { $project: { fullName: 1, _id: 0 } }
+
+61. What is the $sort stage?
+    → $sort sorts documents in the pipeline.
+      Example: { $sort: { salary: -1 } } → sort by salary descending.
+
+62. What is the $limit and $skip stage?
+    → $limit: restricts number of output documents.
+      $skip: skips a number of documents. Together they enable pagination.
+
+63. What is the $lookup stage?
+    → $lookup joins two collections (like SQL JOIN).
+      It fetches documents from another collection based on a matching field.
+
+64. What is the $unwind stage?
+    → $unwind deconstructs an array field — creates one document per array item.
+      Useful before grouping array data.
+
+65. What is $addFields stage?
+    → $addFields adds new fields to documents (or overwrites existing ones)
+      in the pipeline without changing other fields.
+
+66. What is $count stage?
+    → $count returns a single document with a field containing the count
+      of documents that reached this stage in the pipeline.
+
+67. What are Accumulator Operators in aggregation?
+    → $sum (total), $avg (average), $min (minimum), $max (maximum),
+      $push (array of values), $first, $last.
+
+68. What is $facet in MongoDB aggregation?
+    → $facet lets you run multiple aggregation pipelines in parallel
+      on the same input, returning all results together.
+
+69. What is $bucket in MongoDB?
+    → $bucket categorizes documents into groups (buckets) based on a
+      field's value range — like a histogram.
+
+70. How is aggregation different from find()?
+    → find() is for simple filtering and projection.
+      Aggregation is for complex transformations, grouping, joining, and computing.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                SECTION 5: INDEXES, PERFORMANCE & ADVANCED (71–100)
+════════════════════════════════════════════════════════════════════════════════
+
+71. What are Indexes in MongoDB?
+    → Indexes are special data structures that speed up query performance.
+      Without an index, MongoDB scans every document (called a "collection scan").
+
+72. How do you create an index?
+    → db.users.createIndex({ email: 1 })
+      1 = ascending, -1 = descending.
+
+73. What is a Compound Index?
+    → A compound index indexes multiple fields together.
+      Example: db.users.createIndex({ city: 1, age: -1 })
+
+74. What is a Unique Index?
+    → A unique index ensures no two documents have the same value for a field.
+      Example: db.users.createIndex({ email: 1 }, { unique: true })
+
+75. What is a Text Index?
+    → Text index enables full-text search on string fields.
+      Example: db.articles.createIndex({ content: "text" })
+      Query: db.articles.find({ $text: { $search: "mongodb" } })
+
+76. What is a Sparse Index?
+    → A sparse index only includes documents that have the indexed field.
+      Documents missing the field are excluded from the index.
+
+77. What is a TTL Index?
+    → TTL (Time To Live) index automatically deletes documents after a set time.
+      Useful for session data, logs, OTPs.
+      Example: createIndex({ createdAt: 1 }, { expireAfterSeconds: 3600 })
+
+78. What is the explain() method?
+    → explain() shows the execution plan of a query — tells you if an index
+      was used or if MongoDB did a full collection scan.
+
+79. What is a Covered Query?
+    → A query is "covered" when MongoDB satisfies it entirely using the index
+      without reading any documents. Very fast.
+
+80. What is the WiredTiger storage engine?
+    → WiredTiger is the default storage engine in MongoDB. It provides
+      document-level concurrency, compression, and high performance.
+
+81. What is Replication in MongoDB?
+    → Replication copies data across multiple servers for high availability.
+      If the primary server fails, a secondary takes over automatically.
+
+82. What is a Replica Set?
+    → A replica set is a group of MongoDB instances (1 primary + multiple secondaries)
+      that maintain the same data. Provides redundancy and failover.
+
+83. What is a Primary and Secondary node?
+    → Primary: receives all write operations.
+      Secondary: copies data from primary. Can serve reads. Takes over if primary fails.
+
+84. What is Sharding in MongoDB?
+    → Sharding splits a large dataset across multiple servers (shards)
+      for horizontal scaling. Each shard holds a subset of the data.
+
+85. What is a Shard Key?
+    → A shard key is the field used to distribute data across shards.
+      Choosing the right shard key is critical for even data distribution.
+
+86. What are ACID transactions in MongoDB?
+    → ACID = Atomicity, Consistency, Isolation, Durability.
+      MongoDB supports multi-document ACID transactions since version 4.0.
+
+87. How do you use transactions in MongoDB?
+    → Start a session, begin transaction, run operations, then commit or abort.
+      const session = await mongoose.startSession(); session.startTransaction();
+
+88. What is Population in Mongoose?
+    → Population automatically replaces an ObjectId reference with the actual
+      document from another collection — similar to JOIN in SQL.
+      Use: Model.find().populate('fieldName')
+
+89. What is the difference between Embedding and Referencing?
+    → Embedding: Store related data inside the same document (fast reads, denormalized).
+      Referencing: Store ObjectId pointing to another collection (normalized, flexible).
+
+90. When should you embed vs reference?
+    → Embed: When data is always accessed together, small, and doesn't change often.
+      Reference: When data is large, shared, or changes independently.
+
+91. What is GridFS in MongoDB?
+    → GridFS is a specification for storing large files (videos, images) in MongoDB
+      by splitting them into chunks and storing them in two collections.
+
+92. What is Change Streams in MongoDB?
+    → Change Streams allow applications to listen to real-time changes
+      (insert, update, delete) in a collection — like database triggers.
+
+93. What is the difference between drop() and deleteMany()?
+    → deleteMany({}): removes all documents but keeps the collection and its indexes.
+      drop(): removes the entire collection including all indexes and metadata.
+
+94. What is Capped Collection?
+    → A capped collection has a fixed size and automatically overwrites
+      the oldest documents when full. Good for logs and activity feeds.
+
+95. What is the $merge stage in aggregation?
+    → $merge writes aggregation results to a collection (creates or updates).
+      More flexible than $out — it can merge instead of replace.
+
+96. What is the difference between $out and $merge?
+    → $out: replaces the entire output collection with pipeline results.
+      $merge: merges results into an existing collection (upsert-like behavior).
+
+97. What is MongoDB Atlas?
+    → MongoDB Atlas is MongoDB's fully managed cloud database service.
+      It handles backups, scaling, monitoring, and security automatically.
+
+98. What is the Mongoose virtuals?
+    → Virtuals are computed properties that don't get stored in the database.
+      Example: combining firstName + lastName into a fullName virtual field.
+
+99. What are Mongoose middleware (hooks)?
+    → Middleware functions run before (pre) or after (post) specific Mongoose
+      operations like save, find, update, delete.
+      Example: hash password before saving using pre('save', ...).
+
+100. What is the difference between lean() and regular Mongoose queries?
+     → Regular query: returns full Mongoose documents with methods (heavier).
+       .lean(): returns plain JavaScript objects — faster, uses less memory.
+       Use lean() when you only need to read data and don't need Mongoose methods.
+
+================================================================================
+                    MONGODB QUICK REVISION CHEAT SHEET
+================================================================================
+  CRUD     → insertOne, find, updateOne($set), deleteOne
+  Operators→ $gt, $lt, $in, $or, $and, $exists, $regex
+  Aggregation → $match, $group, $lookup, $unwind, $project, $sort
+  Indexes  → createIndex, unique, text, TTL, compound
+  Advanced → Replication, Sharding, Transactions, Population, GridFS
+================================================================================
+                     All The Best for Your MongoDB Interview!
+================================================================================

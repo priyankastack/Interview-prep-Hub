@@ -1,0 +1,445 @@
+================================================================================
+             100 MOST IMPORTANT REACT.JS INTERVIEW QUESTIONS & ANSWERS
+================================================================================
+
+════════════════════════════════════════════════════════════════════════════════
+                        SECTION 1: BASICS (1–20)
+════════════════════════════════════════════════════════════════════════════════
+
+1.  What is React?
+    → React is an open-source JavaScript library by Meta for building fast,
+      interactive user interfaces using a component-based architecture.
+
+2.  What are the key features of React?
+    → Virtual DOM, component-based UI, one-way data flow, JSX syntax,
+      hooks for state and side effects, large ecosystem.
+
+3.  What is JSX?
+    → JSX (JavaScript XML) is a syntax extension that lets you write HTML-like
+      code inside JavaScript. React transforms it into createElement() calls.
+
+4.  Is JSX mandatory in React?
+    → No. JSX is syntactic sugar. You can use React.createElement() directly,
+      but JSX makes code much more readable and is the standard.
+
+5.  What is a Component in React?
+    → A component is a reusable, independent piece of UI — like a building block.
+      React apps are made by combining many components together.
+
+6.  What is the difference between Functional and Class components?
+    → Functional: simple JS function, uses hooks, modern and preferred.
+      Class: ES6 class, uses this.state and lifecycle methods, older approach.
+
+7.  What is the Virtual DOM?
+    → Virtual DOM is a lightweight copy of the real DOM kept in memory.
+      React updates the virtual DOM first, compares (diffing), then updates
+      only the changed parts of the real DOM (reconciliation).
+
+8.  What is Reconciliation in React?
+    → Reconciliation is the process where React compares the new virtual DOM
+      with the previous one (diffing) and updates only the changed nodes.
+
+9.  What is the difference between Real DOM and Virtual DOM?
+    → Real DOM: actual browser DOM, slow to update, re-renders entire tree.
+      Virtual DOM: JS object, fast, React calculates minimal changes needed.
+
+10. What is ReactDOM?
+    → ReactDOM is the package that renders React components into the actual
+      browser DOM. Example: ReactDOM.createRoot(el).render(<App />)
+
+11. What is create-react-app?
+    → create-react-app is a CLI tool to set up a new React project quickly
+      with a pre-configured build setup (Webpack, Babel, etc.).
+
+12. What is Vite and how is it different from create-react-app?
+    → Vite is a modern build tool that's faster than create-react-app.
+      It uses native ES modules and has faster hot module replacement (HMR).
+
+13. What is a Single Page Application (SPA)?
+    → An SPA loads a single HTML page and dynamically updates the content
+      as the user navigates, without full page reloads. React builds SPAs.
+
+14. What is the entry point of a React app?
+    → index.js (or main.jsx) is the entry point. It renders the root
+      <App /> component into the HTML element with id="root".
+
+15. What are React Elements?
+    → React elements are plain objects describing what you want to see on screen.
+      JSX compiles to React.createElement() which returns these elements.
+
+16. What is Babel in React?
+    → Babel is a JavaScript compiler that transforms modern JS (ES6+) and JSX
+      into backward-compatible JavaScript that all browsers can understand.
+
+17. What is Webpack in React?
+    → Webpack is a module bundler that combines all JS files, CSS, images into
+      optimized bundles for production. create-react-app uses it internally.
+
+18. What is the React Developer Tools?
+    → A browser extension for debugging React applications. It shows the
+      component tree, props, state, and hooks in real-time.
+
+19. What is React Strict Mode?
+    → <React.StrictMode> is a development tool that highlights potential issues
+      by running components twice to detect side effects and deprecated APIs.
+
+20. What is the purpose of index.html in a React app?
+    → It's the single HTML file served. It has a <div id="root"> where React
+      mounts the entire application dynamically.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                    SECTION 2: PROPS & STATE (21–35)
+════════════════════════════════════════════════════════════════════════════════
+
+21. What are Props?
+    → Props (properties) are read-only inputs passed from a parent component
+      to a child component. They make components reusable and configurable.
+
+22. Can you modify props inside a component?
+    → No. Props are immutable (read-only) in the child component.
+      Only the parent can change the props it passes down.
+
+23. What is State in React?
+    → State is mutable data managed within a component. When state changes,
+      React re-renders the component to reflect the updated UI.
+
+24. What is the difference between Props and State?
+    → Props: passed from parent, read-only, external.
+      State: managed inside component, mutable, internal.
+
+25. What is useState Hook?
+    → useState lets functional components have state.
+      const [value, setValue] = useState(initialValue)
+      Calling setValue triggers a re-render.
+
+26. What happens when state changes?
+    → React re-renders the component (and its children) to reflect the
+      new state in the UI. Only changed DOM nodes are actually updated.
+
+27. What is the difference between state and a regular variable?
+    → A regular variable change doesn't trigger re-render.
+      State change triggers re-render, updating the UI automatically.
+
+28. What is Lifting State Up?
+    → Moving shared state to the closest common ancestor (parent) component
+      so multiple child components can access and share the same data.
+
+29. What are Default Props?
+    → Default values for props when none are provided by the parent.
+      Example: MyComponent.defaultProps = { color: 'blue' }
+
+30. What is prop drilling?
+    → Passing props through many intermediate components just to reach
+      a deeply nested child. Context API or Redux can solve this.
+
+31. What are children props?
+    → props.children refers to content passed between opening and closing
+      component tags. Example: <Card><p>Hello</p></Card>
+
+32. What is a controlled component?
+    → A form element whose value is controlled by React state.
+      Every change calls setState, making React the "single source of truth."
+
+33. What is an uncontrolled component?
+    → A form element that stores its own value in the DOM, accessed via
+      a ref. Less preferred; React doesn't control its state.
+
+34. What is the key difference between controlled and uncontrolled?
+    → Controlled: React state drives the form value (recommended).
+      Uncontrolled: DOM manages the value; read with ref when needed.
+
+35. What is setState() and why is it asynchronous?
+    → setState() schedules a state update. React batches multiple setState
+      calls for performance, so updates may not apply immediately.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                    SECTION 3: HOOKS (36–60)
+════════════════════════════════════════════════════════════════════════════════
+
+36. What are React Hooks?
+    → Hooks are special functions that let functional components use
+      React features like state, lifecycle, and context.
+
+37. What are the rules of Hooks?
+    → 1. Only call hooks at the top level (not inside conditions or loops).
+      2. Only call hooks inside React function components or custom hooks.
+
+38. What is useEffect Hook?
+    → useEffect runs side effects (API calls, subscriptions, timers) after
+      render. Replaces componentDidMount, componentDidUpdate, componentWillUnmount.
+
+39. What are the dependency array options in useEffect?
+    → No array: runs after every render.
+      Empty []: runs only once (on mount) — like componentDidMount.
+      [dep1, dep2]: runs when specified dependencies change.
+
+40. How do you clean up in useEffect?
+    → Return a cleanup function from useEffect:
+      useEffect(() => { const id = setInterval(...); return () => clearInterval(id); }, []);
+
+41. What is useContext Hook?
+    → useContext lets components consume values from a React Context
+      without prop drilling. Access global data like theme, auth, language.
+
+42. What is useRef Hook?
+    → useRef returns a mutable ref object. Uses:
+      1. Access DOM elements directly. 2. Store values without triggering re-render.
+
+43. What is the difference between useState and useRef?
+    → useState: updating it re-renders the component.
+      useRef: updating it does NOT trigger re-render (persists between renders).
+
+44. What is useReducer Hook?
+    → useReducer is an alternative to useState for complex state logic.
+      const [state, dispatch] = useReducer(reducer, initialState)
+      Inspired by Redux pattern.
+
+45. When should you use useReducer over useState?
+    → Use useReducer when state logic is complex, involves multiple sub-values,
+      or next state depends on previous state in a non-trivial way.
+
+46. What is useMemo Hook?
+    → useMemo caches (memoizes) the result of an expensive calculation
+      and recomputes it only when dependencies change.
+
+47. What is useCallback Hook?
+    → useCallback caches a function reference so it doesn't get recreated
+      on every render. Useful when passing callbacks to child components.
+
+48. What is the difference between useMemo and useCallback?
+    → useMemo: memoizes the return value of a function.
+      useCallback: memoizes the function itself (not its return value).
+
+49. What is useLayoutEffect?
+    → Like useEffect, but runs synchronously after DOM mutations (before browser paint).
+      Use for measuring DOM elements or preventing visual flicker.
+
+50. What is the difference between useEffect and useLayoutEffect?
+    → useEffect: runs asynchronously after browser paint.
+      useLayoutEffect: runs synchronously before browser paint. Use rarely.
+
+51. What is useId Hook?
+    → useId generates unique, stable IDs for accessibility attributes like
+      htmlFor and aria-describedby. Available since React 18.
+
+52. What is useTransition Hook?
+    → useTransition marks state updates as non-urgent (transitions), keeping
+      the UI responsive. Introduced in React 18 for concurrent features.
+
+53. What is useDeferredValue Hook?
+    → useDeferredValue defers updating a value until the browser is idle,
+      preventing lag for expensive renders (like filtered lists).
+
+54. What is a Custom Hook?
+    → A custom hook is a reusable function starting with "use" that contains
+      shared logic using built-in hooks.
+      Example: useFetch(), useLocalStorage(), useAuth().
+
+55. How do you create a custom hook?
+    → function useFetch(url) {
+        const [data, setData] = useState(null);
+        useEffect(() => { fetch(url).then(r => r.json()).then(setData); }, [url]);
+        return data;
+      }
+
+56. What is the useImperativeHandle Hook?
+    → useImperativeHandle customizes the instance value exposed to parent
+      when using forwardRef. Lets parents call child's methods via ref.
+
+57. What is forwardRef?
+    → forwardRef lets a parent component pass a ref to a child component's
+      DOM element, bypassing normal prop restrictions.
+
+58. What is useDebugValue?
+    → useDebugValue adds a label to custom hooks in React DevTools,
+      making them easier to inspect during debugging.
+
+59. What is React 18's automatic batching?
+    → In React 18, multiple state updates in async functions, setTimeout, and
+      event handlers are automatically batched (grouped) into one re-render.
+
+60. What is concurrent rendering in React 18?
+    → Concurrent mode lets React work on multiple tasks at once, interrupt
+      rendering for higher-priority updates, and keep UI responsive.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                SECTION 4: ROUTING, STATE MANAGEMENT & ADVANCED (61–100)
+════════════════════════════════════════════════════════════════════════════════
+
+61. What is React Router?
+    → React Router is a library for client-side routing (navigation) in React.
+      It lets you build multi-page SPAs without full page reloads.
+
+62. What are the main components of React Router v6?
+    → <BrowserRouter>, <Routes>, <Route>, <Link>, <NavLink>, <Outlet>, <Navigate>
+
+63. What is the difference between <Link> and <a>?
+    → <a> causes a full page reload.
+      <Link> navigates client-side (no reload) — part of React Router.
+
+64. What is useNavigate Hook?
+    → useNavigate() lets you programmatically navigate to a route.
+      Example: const navigate = useNavigate(); navigate('/dashboard')
+
+65. What is useParams Hook?
+    → useParams() returns an object of key-value pairs from URL parameters.
+      Example: route /user/:id → useParams().id
+
+66. What is useLocation Hook?
+    → useLocation() returns the current URL location object with pathname,
+      search (query string), hash, and state.
+
+67. What is useSearchParams?
+    → useSearchParams() reads and modifies URL query parameters.
+      Example: const [params, setParams] = useSearchParams();
+
+68. What is a Nested Route?
+    → Routes rendered inside parent routes. Use <Outlet /> in parent
+      to render child route components.
+
+69. What is a Protected Route?
+    → A route that checks authentication before rendering. Redirects to
+      login if not authenticated.
+      Example: if (!user) return <Navigate to="/login" />
+
+70. What is Redux?
+    → Redux is a predictable state management library for global application
+      state. All state lives in one store.
+
+71. What are the three core principles of Redux?
+    → 1. Single source of truth (one store).
+      2. State is read-only (only actions can trigger changes).
+      3. Changes are made with pure functions (reducers).
+
+72. What is a Redux Action?
+    → An action is a plain object describing what happened.
+      Example: { type: 'INCREMENT', payload: 1 }
+
+73. What is a Redux Reducer?
+    → A reducer is a pure function that takes current state + action
+      and returns the new state. It must not mutate the original state.
+
+74. What is the Redux Store?
+    → The store holds the entire application state. Created using
+      configureStore(). Access with useSelector, update with useDispatch.
+
+75. What is Redux Toolkit?
+    → Redux Toolkit is the modern, official way to write Redux code.
+      Less boilerplate using createSlice, createAsyncThunk, configureStore.
+
+76. What is createSlice?
+    → createSlice auto-generates actions and reducers together.
+      You define name, initialState, and reducers in one place.
+
+77. What is createAsyncThunk?
+    → createAsyncThunk handles async operations (like API calls) in Redux.
+      It dispatches pending, fulfilled, and rejected actions automatically.
+
+78. What is useSelector?
+    → useSelector reads data from the Redux store.
+      Example: const count = useSelector(state => state.counter.value)
+
+79. What is useDispatch?
+    → useDispatch returns the dispatch function to send actions to the store.
+      Example: const dispatch = useDispatch(); dispatch(increment())
+
+80. What is the Context API?
+    → Context API provides a way to share values (like theme, user, language)
+      across the component tree without prop drilling.
+
+81. How do you create a Context?
+    → const MyContext = React.createContext(defaultValue);
+      Use <MyContext.Provider value={data}> to wrap components.
+
+82. When should you use Context vs Redux?
+    → Context: simple global state (theme, auth). Good for low-frequency updates.
+      Redux: complex, large-scale state with many updates and middleware needs.
+
+83. What is React.memo?
+    → React.memo is a HOC that prevents a functional component from re-rendering
+      if its props haven't changed. Performance optimization.
+
+84. What is a Higher-Order Component (HOC)?
+    → A HOC is a function that takes a component and returns a new enhanced
+      component. Pattern for code reuse. Example: withAuth(Component)
+
+85. What is the key prop and why is it important?
+    → key helps React identify list items uniquely for efficient re-rendering.
+      Always use a stable, unique ID (not array index) as key.
+
+86. What happens if you use index as key?
+    → It can cause bugs in re-ordering/adding/removing list items because
+      React may confuse which item is which, leading to wrong state/UI.
+
+87. What is lazy loading in React?
+    → Loading components only when needed, not upfront.
+      Use React.lazy(() => import('./Component')) + <Suspense fallback={...}>.
+
+88. What is Code Splitting?
+    → Code splitting breaks the JS bundle into smaller chunks loaded on demand.
+      React.lazy and dynamic import() achieve this automatically.
+
+89. What is Suspense in React?
+    → <Suspense fallback={<Loading />}> wraps lazy-loaded components and
+      shows a fallback UI while the component is being loaded.
+
+90. What is Error Boundary?
+    → Error boundaries are class components that catch JS errors in child
+      components and display a fallback UI instead of crashing the app.
+
+91. What is the difference between SSR and CSR?
+    → CSR (Client-Side Rendering): React renders in the browser.
+      SSR (Server-Side Rendering): HTML is generated on the server (e.g., Next.js).
+
+92. What is Next.js?
+    → Next.js is a React framework that adds SSR, static generation,
+      file-based routing, API routes, and more out of the box.
+
+93. What is the difference between useEffect cleanup and componentWillUnmount?
+    → Both run when a component unmounts.
+      useEffect cleanup: return function inside useEffect.
+      componentWillUnmount: lifecycle method in class components.
+
+94. What is prop types in React?
+    → PropTypes is a runtime type-checking library for React props.
+      It warns in development if wrong types are passed. TypeScript is preferred.
+
+95. What is TypeScript with React?
+    → TypeScript adds static type checking to React. Helps catch type errors
+      at compile time rather than runtime. Use .tsx files instead of .jsx.
+
+96. What is Zustand?
+    → Zustand is a lightweight state management library for React.
+      Simpler and smaller than Redux, uses hooks-based API.
+
+97. What is React Query (TanStack Query)?
+    → React Query manages server state — fetching, caching, synchronizing,
+      and updating data from APIs. Reduces the need for manual useEffect fetching.
+
+98. What is the difference between client state and server state?
+    → Client state: UI state (open/close modals, form inputs) managed by useState/Redux.
+      Server state: data from API (users, posts) best managed by React Query.
+
+99. What is hydration in React?
+    → Hydration is the process where React attaches event listeners to
+      server-rendered HTML, making it interactive on the client side.
+
+100. What are the performance optimization techniques in React?
+     → React.memo, useMemo, useCallback, lazy loading, code splitting,
+       virtualization (react-window), avoid unnecessary re-renders,
+       use keys properly in lists, avoid inline function definitions.
+
+================================================================================
+                    REACT.JS QUICK REVISION CHEAT SHEET
+================================================================================
+  Basics       → JSX, Virtual DOM, Components, Props, State
+  Hooks        → useState, useEffect, useContext, useRef, useMemo, useCallback
+  Routing      → React Router v6, useNavigate, useParams, Protected Routes
+  State Mgmt   → Redux Toolkit, Context API, Zustand, React Query
+  Performance  → React.memo, lazy, Suspense, Code Splitting, useCallback
+================================================================================
+                     All The Best for Your React.js Interview!
+================================================================================

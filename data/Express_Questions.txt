@@ -1,0 +1,445 @@
+================================================================================
+            100 MOST IMPORTANT EXPRESS.JS INTERVIEW QUESTIONS & ANSWERS
+================================================================================
+
+════════════════════════════════════════════════════════════════════════════════
+                        SECTION 1: BASICS (1–20)
+════════════════════════════════════════════════════════════════════════════════
+
+1.  What is Express.js?
+    → Express.js is a minimal, fast, and flexible web framework for Node.js.
+      It simplifies building web apps and REST APIs.
+
+2.  Why use Express over plain Node.js http module?
+    → Express provides routing, middleware support, cleaner syntax, and many
+      built-in features — saving you from writing lots of boilerplate code.
+
+3.  How do you install Express?
+    → Run: npm install express
+      Then import: const express = require('express')
+
+4.  How do you create a basic Express server?
+    → const app = express();
+      app.get('/', (req, res) => res.send('Hello World'));
+      app.listen(3000);
+
+5.  What is app.listen()?
+    → app.listen(port, callback) starts the Express server on the given port
+      and runs the callback when the server is ready.
+
+6.  What is a Route in Express?
+    → A route defines how the server responds to a specific HTTP request
+      (method + URL). Example: app.get('/users', handler)
+
+7.  What are the HTTP methods in Express?
+    → app.get(), app.post(), app.put(), app.patch(), app.delete()
+      Also: app.all() handles all HTTP methods for a route.
+
+8.  What is the Request object (req)?
+    → req contains info about the incoming HTTP request — URL, headers,
+      body, query params, route params, cookies, etc.
+
+9.  What is the Response object (res)?
+    → res is used to send a response back to the client — text, JSON,
+      files, redirects, status codes, etc.
+
+10. What is the next() function?
+    → next() passes control to the next middleware or route handler.
+      If not called, the request will hang (no response sent).
+
+11. What is Middleware in Express?
+    → Middleware is a function with (req, res, next) that runs between
+      request and response. It can modify req/res or end the request.
+
+12. What is the difference between app.use() and app.get()?
+    → app.use(): applies middleware to all HTTP methods and routes (or a path).
+      app.get(): handles only GET requests for a specific route.
+
+13. What is express.json()?
+    → Built-in middleware that parses incoming JSON request bodies.
+      Without it, req.body will be undefined for JSON requests.
+
+14. What is express.urlencoded()?
+    → Parses URL-encoded form data (from HTML forms).
+      Use: app.use(express.urlencoded({ extended: true }))
+
+15. What is express.static()?
+    → Serves static files (HTML, CSS, images, JS) from a folder.
+      Example: app.use(express.static('public'))
+
+16. What is the order of middleware execution?
+    → Middleware runs in the order it's defined. Always define global
+      middleware before routes; error-handling middleware goes last.
+
+17. What is a Route Handler?
+    → A route handler is the callback function that processes the request
+      and sends a response. Example: (req, res) => res.json({ ok: true })
+
+18. Can a route have multiple handlers?
+    → Yes. You can chain multiple middleware/handlers for a single route.
+      Example: app.get('/path', middleware1, middleware2, finalHandler)
+
+19. What is app.all()?
+    → app.all() matches any HTTP method for a given route.
+      Useful for applying middleware to all methods on a specific path.
+
+20. What is chaining in Express?
+    → You can chain response methods.
+      Example: res.status(201).json({ message: "Created" })
+
+
+════════════════════════════════════════════════════════════════════════════════
+                    SECTION 2: ROUTING (21–40)
+════════════════════════════════════════════════════════════════════════════════
+
+21. What are Route Parameters?
+    → Route parameters capture values from the URL path.
+      Example: app.get('/users/:id', ...) → req.params.id
+
+22. What is req.params?
+    → req.params is an object holding route parameter values.
+      Example: GET /users/42 → req.params.id = "42"
+
+23. What is req.query?
+    → req.query holds query string values from the URL.
+      Example: GET /search?name=Alice → req.query.name = "Alice"
+
+24. What is the difference between req.params and req.query?
+    → req.params: from URL path segments (/users/:id)
+      req.query: from the query string after ? (/users?id=5)
+
+25. What is req.body?
+    → req.body contains data from the request body (POST/PUT/PATCH).
+      Requires express.json() or express.urlencoded() middleware.
+
+26. What is Express Router?
+    → express.Router() creates a mini-app for grouping related routes,
+      making the code modular and easier to maintain.
+
+27. How do you use Express Router?
+    → const router = express.Router();
+      router.get('/users', handler);
+      app.use('/api', router); → routes become /api/users
+
+28. What is a nested route?
+    → Routes that are defined within other routes or routers.
+      Example: /api/users/:id/posts
+
+29. What is the difference between app.route() and app.get()?
+    → app.route('/path').get(handler).post(handler) chains multiple methods
+      on the same path cleanly, avoiding duplication.
+
+30. How do you define a 404 handler in Express?
+    → Add a catch-all route at the end:
+      app.use((req, res) => res.status(404).json({ error: "Not Found" }))
+
+31. What is a wildcard route?
+    → A route that matches any path using *.
+      Example: app.get('*', handler) — catches all unmatched GET routes.
+
+32. How do you handle multiple route parameters?
+    → app.get('/users/:userId/posts/:postId', (req, res) => {
+        const { userId, postId } = req.params;
+      });
+
+33. What is the difference between absolute and relative paths in routing?
+    → In Express, all route paths are relative to where the router is mounted.
+      Example: router mounted at /api with route /users → full path /api/users.
+
+34. What is route prefixing?
+    → Using app.use('/api/v1', router) applies a prefix to all routes
+      in that router. Useful for API versioning.
+
+35. How do you implement API versioning in Express?
+    → Create separate routers for each version:
+      app.use('/api/v1', v1Router);
+      app.use('/api/v2', v2Router);
+
+36. What is res.redirect()?
+    → Redirects the client to a different URL.
+      Example: res.redirect('/login') or res.redirect(301, '/new-url')
+
+37. What is res.status()?
+    → Sets the HTTP status code for the response.
+      Example: res.status(404).send('Not Found')
+
+38. What is res.locals?
+    → res.locals is an object for passing data between middleware and
+      route handlers within a single request-response cycle.
+
+39. What is req.headers?
+    → req.headers contains all HTTP headers sent by the client.
+      Example: req.headers['authorization'] gets the auth token.
+
+40. How do you get the IP address of a client?
+    → req.ip gives the client's IP address.
+      Use trust proxy setting if app is behind a proxy/load balancer.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                    SECTION 3: MIDDLEWARE (41–60)
+════════════════════════════════════════════════════════════════════════════════
+
+41. What are the types of Middleware in Express?
+    → Application-level, Router-level, Error-handling, Built-in, Third-party.
+
+42. What is Application-level Middleware?
+    → Middleware bound to the app using app.use() or app.METHOD().
+      Runs for all or specific routes depending on the path.
+
+43. What is Router-level Middleware?
+    → Middleware bound to an instance of express.Router().
+      Same as app-level but scoped to that specific router.
+
+44. What is Error-handling Middleware?
+    → A special middleware with 4 parameters: (err, req, res, next).
+      Express passes errors here when you call next(err).
+
+45. How do you write error-handling middleware?
+    → app.use((err, req, res, next) => {
+        console.error(err.message);
+        res.status(500).json({ error: err.message });
+      });
+
+46. What is Third-party Middleware?
+    → External npm packages used as middleware.
+      Examples: cors, morgan, helmet, multer, express-rate-limit.
+
+47. What is CORS?
+    → CORS (Cross-Origin Resource Sharing) controls which domains can
+      access your API. Enable with: app.use(require('cors')())
+
+48. What is Morgan?
+    → Morgan is an HTTP request logger middleware for Express.
+      Usage: app.use(require('morgan')('dev')) — logs every request.
+
+49. What is Helmet?
+    → Helmet sets security-related HTTP headers to protect your Express app
+      from common vulnerabilities like XSS, clickjacking, etc.
+
+50. What is multer?
+    → Multer is middleware for handling multipart/form-data,
+      primarily used for file uploads in Express.
+
+51. What is express-rate-limit?
+    → Limits the number of requests from a client in a time window.
+      Prevents brute force and DoS attacks.
+
+52. What is body-parser?
+    → An older middleware for parsing request bodies.
+      Now replaced by built-in express.json() and express.urlencoded().
+
+53. What is cookie-parser?
+    → Middleware that parses Cookie header and populates req.cookies
+      with key-value pairs. Install: npm install cookie-parser.
+
+54. How do you create custom middleware?
+    → const logger = (req, res, next) => {
+        console.log(req.method, req.url);
+        next();
+      };
+      app.use(logger);
+
+55. What is the purpose of calling next() in middleware?
+    → next() passes control to the next middleware in the chain.
+      Without it, the request will be left hanging with no response.
+
+56. How do you skip remaining middleware for a route?
+    → Call next('route') to skip remaining handlers for the current route
+      and pass control to the next matching route.
+
+57. What is the difference between next() and next(err)?
+    → next(): moves to the next normal middleware.
+      next(err): skips to error-handling middleware directly.
+
+58. What is express-validator?
+    → A middleware library for validating and sanitizing request data
+      (body, params, query) using validation chains.
+
+59. What is compression middleware?
+    → compress npm package compresses HTTP responses using gzip,
+      reducing response size and improving performance.
+
+60. How do you apply middleware only to specific routes?
+    → Pass middleware as an argument before the route handler:
+      app.get('/admin', authMiddleware, adminHandler)
+
+
+════════════════════════════════════════════════════════════════════════════════
+                SECTION 4: SECURITY, AUTH & ADVANCED (61–100)
+════════════════════════════════════════════════════════════════════════════════
+
+61. What is JWT Authentication?
+    → JWT (JSON Web Token) is a token-based auth method. After login, server
+      sends a JWT. Client sends it in headers for protected routes.
+
+62. How do you implement JWT in Express?
+    → Install jsonwebtoken. On login: jwt.sign(payload, secret).
+      On protected routes: jwt.verify(token, secret) in middleware.
+
+63. What is the Authorization header?
+    → Clients send the JWT in this header:
+      Authorization: Bearer <token>
+      Server reads it via req.headers['authorization'].
+
+64. What is express-session?
+    → express-session manages server-side sessions. It stores session data
+      on the server and gives the client a session ID via a cookie.
+
+65. What is the difference between JWT and Sessions?
+    → JWT: stateless, token stored on client, no server memory needed.
+      Session: stateful, session stored on server, client holds only a session ID.
+
+66. What is bcrypt used for in Express apps?
+    → bcrypt hashes passwords before saving to DB.
+      On login: bcrypt.compare(inputPassword, hashedPassword).
+
+67. What is HTTPS and why is it important?
+    → HTTPS encrypts data between client and server using TLS/SSL.
+      Without it, data (like passwords) can be intercepted.
+
+68. What is XSS (Cross-Site Scripting)?
+    → XSS is an attack where malicious scripts are injected into web pages.
+      Prevent by sanitizing inputs, using Helmet, and encoding output.
+
+69. What is CSRF (Cross-Site Request Forgery)?
+    → CSRF tricks users into making unwanted requests. Prevent using
+      CSRF tokens (csurf package) or SameSite cookie attribute.
+
+70. What is SQL/NoSQL Injection?
+    → Injection attacks insert malicious code into queries.
+      Prevent by validating input, using Mongoose (parameterized queries).
+
+71. What is dotenv?
+    → dotenv loads environment variables from a .env file into process.env.
+      Usage: require('dotenv').config() at the top of your app.
+
+72. What are environment variables?
+    → Variables stored outside code for config values like DB URL,
+      JWT secret, port, API keys. Accessed via process.env.VARIABLE_NAME.
+
+73. What is process.env.NODE_ENV?
+    → A convention to set the environment: "development", "production", or "test".
+      Used to conditionally enable features like detailed error messages.
+
+74. How do you handle async errors in Express?
+    → Wrap async route handlers in try-catch and call next(err) in catch.
+      Or use a wrapper like express-async-handler package.
+
+75. What is express-async-errors?
+    → A package that patches Express to automatically catch async errors
+      and pass them to error-handling middleware without try-catch everywhere.
+
+76. What is res.sendFile()?
+    → Sends a file as the HTTP response.
+      Example: res.sendFile(path.join(__dirname, 'index.html'))
+
+77. What is res.download()?
+    → Prompts the client to download a file.
+      Example: res.download('/path/to/file.pdf', 'report.pdf')
+
+78. What is res.render()?
+    → Renders a view template (like EJS, Pug) and sends HTML response.
+      Used with template engines for server-side rendering.
+
+79. What are Template Engines in Express?
+    → Template engines (EJS, Pug, Handlebars) let you generate dynamic HTML
+      on the server. Set with: app.set('view engine', 'ejs')
+
+80. What is the difference between res.send() and res.end()?
+    → res.send(): sets Content-Type header and sends the response.
+      res.end(): raw Node.js method, no automatic header setting — use res.send() instead.
+
+81. What is response streaming in Express?
+    → Streaming sends data in chunks instead of waiting for the whole response.
+      Useful for large files. Use res.write() + res.end().
+
+82. What is express-fileupload?
+    → An alternative to multer for handling file uploads.
+      Simpler API, files available at req.files.
+
+83. What is the purpose of app.set() and app.get()?
+    → app.set(key, value): stores settings (like 'view engine', 'trust proxy').
+      app.get(key): retrieves those stored settings.
+
+84. What is trust proxy in Express?
+    → app.set('trust proxy', 1) tells Express to trust the X-Forwarded-For
+      header from reverse proxies (like Nginx) for correct client IP.
+
+85. What is HTTP Keep-Alive?
+    → Keep-Alive maintains the TCP connection between requests, reducing
+      the overhead of establishing new connections each time.
+
+86. How do you enable gzip compression in Express?
+    → Install compression package:
+      const compression = require('compression');
+      app.use(compression());
+
+87. What is API throttling?
+    → API throttling limits request rates to prevent overuse.
+      Use express-rate-limit package to limit requests per IP.
+
+88. What is Swagger/OpenAPI in Express?
+    → Swagger is a tool for documenting REST APIs.
+      Use swagger-ui-express and swagger-jsdoc to auto-generate API docs.
+
+89. What is MVC pattern in Express?
+    → MVC = Model (data/DB), View (response/template), Controller (logic).
+      Separates concerns for cleaner, maintainable code.
+
+90. How do you structure a large Express project?
+    → Separate folders: routes/, controllers/, models/, middlewares/, config/.
+      Each module handles a specific responsibility.
+
+91. What is the difference between monolithic and microservices architecture?
+    → Monolithic: all features in one Express app.
+      Microservices: each feature is a separate small service communicating via APIs.
+
+92. What is GraphQL and how does it differ from REST?
+    → GraphQL is a query language for APIs. Client requests exactly what
+      it needs. REST has fixed endpoints; GraphQL has one /graphql endpoint.
+
+93. What is WebSocket and how to use with Express?
+    → WebSocket enables real-time, full-duplex communication.
+      Use socket.io with Express for real-time features like chat.
+
+94. How do you test an Express API?
+    → Use supertest library along with Jest or Mocha to write integration tests.
+      supertest mounts the Express app and simulates HTTP requests.
+
+95. What is Jest?
+    → Jest is a JavaScript testing framework. Used for unit and integration
+      testing of Express routes, controllers, and services.
+
+96. What is the difference between unit and integration testing?
+    → Unit: tests a single function/module in isolation.
+      Integration: tests multiple parts working together (like route + DB).
+
+97. How do you log errors in Express?
+    → Use winston or pino logging libraries to log errors to files or
+      monitoring services instead of just console.log.
+
+98. What is PM2?
+    → PM2 is a production process manager for Node.js. It keeps your app
+      running, restarts on crash, and supports clustering.
+
+99. What is clustering in Node.js/Express?
+    → Clustering runs multiple instances of the app (one per CPU core)
+      to utilize full server capacity and handle more concurrent requests.
+
+100. What is load balancing?
+     → Load balancing distributes incoming requests across multiple server
+       instances to prevent overloading a single server.
+       Nginx is commonly used as a load balancer in front of Express.
+
+================================================================================
+                    EXPRESS.JS QUICK REVISION CHEAT SHEET
+================================================================================
+  Basics     → app.get/post/put/delete, req/res, app.listen
+  Middleware → app.use, custom middleware, next(), error handler (4 params)
+  Routing    → req.params, req.query, req.body, express.Router
+  Security   → JWT, bcrypt, helmet, cors, rate limiting, dotenv
+  Advanced   → async errors, compression, clustering, testing with supertest
+================================================================================
+                    All The Best for Your Express.js Interview!
+================================================================================
