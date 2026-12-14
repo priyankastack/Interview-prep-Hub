@@ -139,7 +139,7 @@ try {
           question: item.question,
           answer: item.answer.trim(),
           explanation: '',
-          difficulty: source.technologySlug === 'mern' ? 'intermediate' : 'beginner',
+          difficulty: 'intermediate',
           category: 'conceptual',
           codeExample: '',
           expectedOutput: '',
