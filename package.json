@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "seed": "node scripts/seed.mjs"
+    "dev": "node init && next dev",
+    "build": "node init && next build",
+    "start": "node init && next start",
+    "seed:new": "node scripts/seed-new.mjs"
   },
   "dependencies": {
     "ai": "^7.1.4",
