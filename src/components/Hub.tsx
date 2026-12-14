@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Technology, Topic, Question } from '@/lib/types';
 
 const LS_DONE = 'iq-done';
@@ -44,6 +44,8 @@ export default function Hub({ techs, topics }: { techs: Technology[]; topics: To
   const [hiOn, setHiOn] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [err, setErr] = useState('');
+  const openQuestions = useRef(new Set<string>());
+  const translating = useRef(new Set<string>());
 
   // Restore saved progress and last position
   useEffect(() => {
@@ -93,21 +95,39 @@ export default function Hub({ techs, topics }: { techs: Technology[]; topics: To
     try { localStorage.setItem(LS_DONE, JSON.stringify(next)); } catch { /* ignore */ }
   }
 
-  async function showHindi(q: Question) {
-    setHiOn(h => ({ ...h, [q._id]: true }));
-    if (q.answerHi) return;
+  async function showHindi(q: Question, manual = false) {
+    if (manual) setHiOn(h => ({ ...h, [q._id]: true }));
+    if (q.answerHi || translating.current.has(q._id)) return;
+    translating.current.add(q._id);
     setBusy(b => ({ ...b, [q._id]: true }));
     setErr('');
     try {
-      const r = await fetch('/api/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: q._id }) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || 'Translation failed');
-      setQs(list => list.map(x => (x._id === q._id ? { ...x, ...d } : x)));
+      for (let attempt = 0; attempt < 16; attempt++) {
+        const r = await fetch('/api/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: q._id }) });
+        const d = await r.json();
+        if (r.status === 409 && r.headers.get('Retry-After') && attempt < 15) {
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          continue;
+        }
+        if (!r.ok) throw new Error(d.error || 'Translation failed');
+        setQs(list => list.map(x => (x._id === q._id ? { ...x, ...d } : x)));
+        return;
+      }
     } catch (e) {
-      setHiOn(h => ({ ...h, [q._id]: false }));
       setErr(e instanceof Error ? e.message : 'Translation failed');
     } finally {
+      translating.current.delete(q._id);
       setBusy(b => ({ ...b, [q._id]: false }));
+    }
+  }
+
+  function toggleLanguage() {
+    const next = lang === 'en' ? 'hi' : 'en';
+    setLang(next);
+    setHiOn({});
+    setErr('');
+    if (next === 'hi') {
+      qs.filter(q => openQuestions.current.has(q._id)).forEach(q => { void showHindi(q); });
     }
   }
 
@@ -124,7 +144,15 @@ export default function Hub({ techs, topics }: { techs: Technology[]; topics: To
     return (
       <div key={q._id} className={'row' + (done[doneKey(q)] ? ' done' : '')}>
         <input type="checkbox" aria-label="Mark done" checked={!!done[doneKey(q)]} onChange={() => toggle(q)} />
-        <details>
+        <details onToggle={e => {
+          if (e.target !== e.currentTarget) return;
+          if (e.currentTarget.open) {
+            openQuestions.current.add(q._id);
+            if (lang === 'hi' && hiOn[q._id] !== false) void showHindi(q);
+          } else {
+            openQuestions.current.delete(q._id);
+          }
+        }}>
           <summary>
             {wantHi ? q.questionHi : q.question}
             <span className="tag">{q.difficulty}</span>
@@ -145,7 +173,7 @@ export default function Hub({ techs, topics }: { techs: Technology[]; topics: To
             ) : wantHi ? (
               <button className="hi" onClick={() => setHiOn(h => ({ ...h, [q._id]: false }))}>Show English</button>
             ) : (
-              <button className="hi" onClick={() => showHindi(q)}>हिंदी में समझें</button>
+              <button className="hi" onClick={() => showHindi(q, true)}>हिंदी में समझें</button>
             )}
           </div>
         </details>
@@ -199,7 +227,8 @@ export default function Hub({ techs, topics }: { techs: Technology[]; topics: To
               <select aria-label="Filter by difficulty" value={diff} onChange={e => setDiff(e.target.value)}><option value="">All levels</option><option>beginner</option><option>intermediate</option><option>advanced</option></select>
               <select aria-label="Filter by question type" value={cat} onChange={e => setCat(e.target.value)}><option value="">All types</option><option>conceptual</option><option>coding</option><option>output-based</option><option>scenario-based</option></select>
             </div>
-            <div className="filter-bottom"><label><input type="checkbox" checked={pending} onChange={e => setPending(e.target.checked)} /> Show pending only</label><button className="lang" onClick={() => setLang(l => (l === 'en' ? 'hi' : 'en'))}>Language: <strong>{lang === 'en' ? 'English' : 'हिंदी'}</strong> <span aria-hidden="true">⌄</span></button></div>
+            <div className="filter-bottom"><label><input type="checkbox" checked={pending} onChange={e => setPending(e.target.checked)} /> Show pending only</label><button className="lang" onClick={toggleLanguage}>Language: <strong>{lang === 'en' ? 'English' : 'हिंदी'}</strong> <span aria-hidden="true">⌄</span></button></div>
+            {lang === 'hi' && <p className="msg">Hindi translations load when you open a question.</p>}
             {err && <p className="msg err" role="alert">{err}</p>}
             {loading && <p className="msg">Loading questions…</p>}
             {!loading && !list.length && <p className="msg">No questions found. Try changing your filters.</p>}
